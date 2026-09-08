@@ -12,7 +12,7 @@ import {
 import { NavLink } from "react-router";
 import { useTransactionContext } from "../../context/TransactionFormContext";
 
-const Navbar = ({ isOpen  }) => {
+const Navbar = ({ isOpen }) => {
   const { setShowTransactionModal } = useTransactionContext();
   const menuItems = [
     {
