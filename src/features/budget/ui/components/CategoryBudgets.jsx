@@ -11,8 +11,21 @@ const BudgetCard = ({ budget, onEdit, onDelete, fmt }) => {
         ? "bg-amber-500"
         : "bg-teal-600";
 
+  const statusBadge =
+    budget.percentage >= 100
+      ? { label: "Exceeded", cls: "bg-rose-50 text-rose-700" }
+      : budget.percentage >= 75
+        ? { label: "Near limit", cls: "bg-amber-50 text-amber-700" }
+        : { label: "On track", cls: "bg-emerald-50 text-emerald-700" };
+
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-slate-300/80 hover:shadow-sm">
+    <div
+      onClick={() => onEdit(budget)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && onEdit(budget)}
+      className="group cursor-pointer rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-slate-300/80 hover:shadow-sm"
+    >
       <div className="mb-4 flex items-start justify-between gap-2">
         <div className="flex items-center gap-3">
           <span
@@ -20,18 +33,30 @@ const BudgetCard = ({ budget, onEdit, onDelete, fmt }) => {
             style={{ backgroundColor: budget.color ?? "#0d9488" }}
           />
           <div>
-            <p className="text-sm font-semibold text-slate-900">{budget.name}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm font-semibold text-slate-900 group-hover:text-teal-700">
+                {budget.name}
+              </p>
+              <span
+                className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${statusBadge.cls}`}
+              >
+                {statusBadge.label}
+              </span>
+            </div>
             <p className="mt-0.5 text-xs capitalize text-slate-400">
               {budget.category} · Monthly
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div
+          className="flex items-center gap-1 opacity-70 transition group-hover:opacity-100"
+          onClick={(e) => e.stopPropagation()}
+        >
           <button
             onClick={() => onEdit(budget)}
             title="Edit"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-teal-50 hover:text-teal-600"
           >
             <Pencil size={13} />
           </button>
@@ -62,7 +87,9 @@ const BudgetCard = ({ budget, onEdit, onDelete, fmt }) => {
       </div>
 
       <div className="mt-2.5 flex justify-between text-xs tabular-nums">
-        <span className={isOver ? "font-semibold text-rose-600" : "text-slate-500"}>
+        <span
+          className={isOver ? "font-semibold text-rose-600" : "text-slate-500"}
+        >
           {isOver
             ? `${fmt(budget.spent - budget.limit)} over limit`
             : `${fmt(budget.limit - budget.spent)} remaining`}

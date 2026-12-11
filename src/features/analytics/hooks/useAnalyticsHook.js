@@ -1,64 +1,73 @@
 import { useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useDashboard } from "../../../shared/hooks/useDashboard";
-import { Utensils, Wallet, CreditCard, ShoppingBag, TrendingDown, HelpCircle, Activity } from "lucide-react";
+import { Utensils, Wallet, CreditCard } from "lucide-react";
 
-const getMonthKey = (dateStr) => {
+const parseDate = (dateStr) => {
   if (!dateStr) return null;
   if (dateStr.includes("-")) {
-    const [y, m] = dateStr.split("-");
-    return `${y}-${m}`;
+    const [y, m, d] = dateStr.split("-");
+    return new Date(Number(y), Number(m) - 1, Number(d || 1));
   }
-  const [, m, y] = dateStr.split("/");
-  return `${y}-${m.padStart(2, "0")}`;
+  const [d, m, y] = dateStr.split("/");
+  return new Date(Number(y), Number(m) - 1, Number(d || 1));
 };
 
-const CATEGORY_ICONS = {
-  Food: Utensils,
-  Groceries: ShoppingBag,
-  Salary: Wallet,
-  Transport: TrendingDown,
-  Shopping: ShoppingBag,
-  default: Activity,
+const getMonthKey = (dateStr) => {
+  const d = parseDate(dateStr);
+  if (!d || Number.isNaN(d.getTime())) return null;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
 
 const CATEGORY_COLORS = [
   "bg-teal-600",
-  "bg-red-400",
+  "bg-rose-400",
   "bg-blue-500",
   "bg-orange-400",
   "bg-indigo-500",
 ];
 
-export const useAnalyticsHook = () => {
+const MONTH_NAMES = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+export const useAnalyticsHook = (period = "Monthly") => {
   const { transactions } = useSelector((s) => s.transactions);
   const { accounts } = useSelector((s) => s.accounts);
   const { fmt, currencySymbol } = useDashboard();
 
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const thisMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
   const lastMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const lastMonthStr = `${lastMonthDate.getFullYear()}-${String(lastMonthDate.getMonth() + 1).padStart(2, "0")}`;
 
   // 1. Balance Distribution
   const balanceDistribution = useMemo(() => {
-    const totalBalance = accounts.reduce((sum, a) => sum + (Number(a.currentBalance) || 0), 0);
-    const balanceItems = accounts.map((a) => ({
-      name: a.accountName,
-      amount: fmt((Number(a.currentBalance) || 0)),
-      rawAmount: (Number(a.currentBalance) || 0),
-      percentage: totalBalance > 0 ? Math.round(((Number(a.currentBalance) || 0) / totalBalance) * 100) + "%" : "0%",
-      color: a.color || "#0d9488",
-    })).sort((a, b) => b.rawAmount - a.rawAmount);
+    const totalBalance = accounts.reduce(
+      (sum, a) => sum + (Number(a.currentBalance) || 0),
+      0,
+    );
+    const balanceItems = accounts
+      .map((a) => ({
+        name: a.accountName,
+        amount: fmt(Number(a.currentBalance) || 0),
+        rawAmount: Number(a.currentBalance) || 0,
+        percentage:
+          totalBalance > 0
+            ? `${Math.round(((Number(a.currentBalance) || 0) / totalBalance) * 100)}%`
+            : "0%",
+        color: a.color || "#0d9488",
+      }))
+      .sort((a, b) => b.rawAmount - a.rawAmount);
 
-    // Conic gradient string
     let gradientStr = "";
     if (totalBalance === 0) {
       gradientStr = "conic-gradient(#e2e8f0 0deg 360deg)";
     } else {
       let currentDeg = 0;
-      const gradientParts = balanceItems.map(item => {
-        const pDeg = (item.rawAmount / totalBalance) * 360;
+      const gradientParts = balanceItems.map((item) => {
+        const pDeg = (Math.max(0, item.rawAmount) / totalBalance) * 360;
         const start = currentDeg;
         const end = currentDeg + pDeg;
         currentDeg = end;
@@ -70,36 +79,53 @@ export const useAnalyticsHook = () => {
     return { totalBalance, balanceItems, gradientStr };
   }, [accounts, fmt]);
 
-  // 2. Summary Cards (This Month)
+  // 2. Summary Cards (filtered by period window)
   const summaryCards = useMemo(() => {
     let highestExpense = { name: "None", amount: 0 };
     let topIncome = { name: "None", amount: 0 };
     let totalExpense = 0;
-    
-    const catExpenses = {};
 
-    transactions.forEach(t => {
-      const amt = (Number(t.amount) || 0);
-      if (getMonthKey(t.transactionDate) !== thisMonthStr) return;
-      
+    const cutoff = new Date(now);
+    let divisor = Math.max(1, now.getDate());
+    if (period === "Weekly") {
+      cutoff.setDate(cutoff.getDate() - 7);
+      divisor = 7;
+    } else if (period === "Yearly") {
+      cutoff.setFullYear(cutoff.getFullYear(), 0, 1);
+      divisor = Math.max(
+        1,
+        Math.ceil((now - cutoff) / (1000 * 60 * 60 * 24)),
+      );
+    } else {
+      cutoff.setDate(1);
+    }
+    cutoff.setHours(0, 0, 0, 0);
+
+    transactions.forEach((t) => {
+      const d = parseDate(t.transactionDate);
+      if (!d || d < cutoff) return;
+      const amt = Number(t.amount) || 0;
+
       if (t.transactionType === "expense") {
         totalExpense += amt;
         const cat = t.transactionCategory || "Other";
-        catExpenses[cat] = (catExpenses[cat] ?? 0) + amt;
         if (amt > highestExpense.amount) {
-          highestExpense = { name: t.transactionName || cat, amount: amt };
+          highestExpense = {
+            name: t.transactionNote || t.transactionName || cat,
+            amount: amt,
+          };
         }
       } else if (t.transactionType === "income") {
         if (amt > topIncome.amount) {
-          topIncome = { name: t.transactionName || (t.transactionCategory || "Income"), amount: amt };
+          topIncome = {
+            name: t.transactionNote || t.transactionName || t.transactionCategory || "Income",
+            amount: amt,
+          };
         }
       }
     });
 
-    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const currentDay = now.getDate();
-    // Avg spending rate based on days passed this month
-    const avgPerDay = currentDay > 0 ? totalExpense / currentDay : 0;
+    const avgPerDay = divisor > 0 ? totalExpense / divisor : 0;
 
     return [
       {
@@ -107,27 +133,27 @@ export const useAnalyticsHook = () => {
         name: highestExpense.name,
         amount: fmt(highestExpense.amount),
         icon: Utensils,
-        iconBg: "bg-red-50",
-        iconColor: "text-red-500",
+        iconBg: "bg-rose-50",
+        iconColor: "text-rose-500",
       },
       {
         title: "TOP INCOME",
         name: topIncome.name,
         amount: fmt(topIncome.amount),
         icon: Wallet,
-        iconBg: "bg-blue-50",
-        iconColor: "text-blue-500",
+        iconBg: "bg-teal-50",
+        iconColor: "text-teal-600",
       },
       {
         title: "AVG. / DAY",
-        name: "Spending Rate",
+        name: `${period} Spending Rate`,
         amount: fmt(avgPerDay),
         icon: CreditCard,
         iconBg: "bg-slate-100",
-        iconColor: "text-slate-500",
+        iconColor: "text-slate-600",
       },
     ];
-  }, [transactions, thisMonthStr, fmt, now]);
+  }, [transactions, period, fmt, now]);
 
   // 3. Category Breakdown (vs Last Month)
   const categoryBreakdown = useMemo(() => {
@@ -135,11 +161,11 @@ export const useAnalyticsHook = () => {
     const lastMonthCats = {};
     let thisMonthTotal = 0;
 
-    transactions.forEach(t => {
+    transactions.forEach((t) => {
       if (t.transactionType !== "expense") return;
       const key = getMonthKey(t.transactionDate);
       const cat = t.transactionCategory || "Other";
-      const amt = (Number(t.amount) || 0);
+      const amt = Number(t.amount) || 0;
 
       if (key === thisMonthStr) {
         thisMonthCats[cat] = (thisMonthCats[cat] ?? 0) + amt;
@@ -149,133 +175,186 @@ export const useAnalyticsHook = () => {
       }
     });
 
-    // Top 4 categories this month
-    const topCats = Object.entries(thisMonthCats)
+    return Object.entries(thisMonthCats)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4)
       .map(([name, amount], i) => {
         const lastAmt = lastMonthCats[name] || 0;
         const diff = amount - lastAmt;
         let changeText = "Same as last month";
-        let changeType = "neutral"; // neutral, higher, lower
-        
+        let changeType = "neutral";
+
         if (lastAmt > 0) {
-           const pctChange = Math.round((Math.abs(diff) / lastAmt) * 100);
-           if (diff > 0) {
-             changeText = `${pctChange}% higher`;
-             changeType = "higher";
-           } else if (diff < 0) {
-             changeText = `${pctChange}% lower`;
-             changeType = "lower";
-           }
+          const pctChange = Math.round((Math.abs(diff) / lastAmt) * 100);
+          if (diff > 0) {
+            changeText = `${pctChange}% higher`;
+            changeType = "higher";
+          } else if (diff < 0) {
+            changeText = `${pctChange}% lower`;
+            changeType = "lower";
+          }
         } else if (amount > 0 && lastAmt === 0) {
-           changeText = "New this month";
-           changeType = "higher";
+          changeText = "New this month";
+          changeType = "higher";
         }
 
         return {
           name,
           rawAmount: amount,
           amount: fmt(amount),
-          percentage: thisMonthTotal > 0 ? Math.round((amount / thisMonthTotal) * 100) : 0,
+          percentage:
+            thisMonthTotal > 0
+              ? Math.round((amount / thisMonthTotal) * 100)
+              : 0,
           color: CATEGORY_COLORS[i % CATEGORY_COLORS.length],
           changeText,
-          changeType
+          changeType,
         };
       });
-
-    return topCats;
   }, [transactions, thisMonthStr, lastMonthStr, fmt]);
 
-  // 4. Cash Flow Data for Chart (Last 6 months)
+  // 4. Cash Flow Data for Chart (respects Weekly / Monthly / Yearly)
   const cashFlowChartData = useMemo(() => {
-    const months = [];
-    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      months.push({
-        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-        month: MONTH_NAMES[d.getMonth()],
-        income: 0,
-        expense: 0,
+    let buckets = [];
+
+    if (period === "Weekly") {
+      // Last 6 weeks
+      for (let i = 5; i >= 0; i--) {
+        const end = new Date(now);
+        end.setDate(now.getDate() - i * 7);
+        end.setHours(23, 59, 59, 999);
+        const start = new Date(end);
+        start.setDate(end.getDate() - 6);
+        start.setHours(0, 0, 0, 0);
+        buckets.push({
+          key: `w-${i}`,
+          month: start.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+          }),
+          start,
+          end,
+          income: 0,
+          expense: 0,
+        });
+      }
+      transactions.forEach((t) => {
+        const d = parseDate(t.transactionDate);
+        if (!d) return;
+        const entry = buckets.find((b) => d >= b.start && d <= b.end);
+        if (!entry) return;
+        const amt = Number(t.amount) || 0;
+        if (t.transactionType === "income") entry.income += amt;
+        else if (t.transactionType === "expense") entry.expense += amt;
+      });
+    } else if (period === "Yearly") {
+      // Last 4 years
+      const currentYear = now.getFullYear();
+      for (let i = 3; i >= 0; i--) {
+        const yr = String(currentYear - i);
+        buckets.push({
+          key: yr,
+          month: yr,
+          income: 0,
+          expense: 0,
+        });
+      }
+      transactions.forEach((t) => {
+        const d = parseDate(t.transactionDate);
+        if (!d) return;
+        const entry = buckets.find((b) => b.key === String(d.getFullYear()));
+        if (!entry) return;
+        const amt = Number(t.amount) || 0;
+        if (t.transactionType === "income") entry.income += amt;
+        else if (t.transactionType === "expense") entry.expense += amt;
+      });
+    } else {
+      // Last 6 months
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        buckets.push({
+          key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+          month: MONTH_NAMES[d.getMonth()],
+          income: 0,
+          expense: 0,
+        });
+      }
+      transactions.forEach((t) => {
+        const key = getMonthKey(t.transactionDate);
+        const entry = buckets.find((m) => m.key === key);
+        if (!entry) return;
+        const amt = Number(t.amount) || 0;
+        if (t.transactionType === "income") entry.income += amt;
+        else if (t.transactionType === "expense") entry.expense += amt;
       });
     }
 
-    transactions.forEach((t) => {
-      const key = getMonthKey(t.transactionDate);
-      const entry = months.find((m) => m.key === key);
-      if (!entry) return;
-      const amt = (Number(t.amount) || 0);
-      if (t.transactionType === "income") entry.income += amt;
-      else if (t.transactionType === "expense") entry.expense += amt;
-    });
-
-    // Determine max value for Y_LABELS
     let maxVal = 0;
-    months.forEach(m => {
+    buckets.forEach((m) => {
       if (m.income > maxVal) maxVal = m.income;
       if (m.expense > maxVal) maxVal = m.expense;
     });
 
-    // Round up max value to nearest 1000, min 1000
     let chartMax = Math.ceil(maxVal / 1000) * 1000;
     if (chartMax === 0) chartMax = 1000;
-    
-    // Y labels from chartMax down to 0
+
     const yLabels = [];
-    for(let i=5; i>=0; i--){
-       yLabels.push((chartMax / 5) * i);
+    for (let i = 5; i >= 0; i--) {
+      yLabels.push((chartMax / 5) * i);
     }
 
-    return { months, chartMax, yLabels };
-  }, [transactions, now]);
+    return { months: buckets, chartMax, yLabels };
+  }, [transactions, period, now]);
 
   // 5. AI Insight logic
   const aiInsight = useMemo(() => {
-    // Find category that increased the most % compared to last month (minimum $50 this month to care)
-    let highestIncrease = { cat: null, diff: 0, pct: 0 };
-    categoryBreakdown.forEach(c => {
-       if (c.changeType === "higher" && c.rawAmount > 50) {
-          const valStr = c.changeText.replace("% higher", "").replace("New this month", "100");
-          const pct = parseInt(valStr) || 0;
-          if (pct > highestIncrease.pct) {
-             highestIncrease = { cat: c.name, pct };
-          }
-       }
+    let highestIncrease = { cat: null, pct: 0 };
+    categoryBreakdown.forEach((c) => {
+      if (c.changeType === "higher" && c.rawAmount > 50) {
+        const valStr = c.changeText
+          .replace("% higher", "")
+          .replace("New this month", "100");
+        const pct = parseInt(valStr, 10) || 0;
+        if (pct > highestIncrease.pct) {
+          highestIncrease = { cat: c.name, pct };
+        }
+      }
     });
 
     if (highestIncrease.cat) {
       return {
-         title: "AI Insight",
-         level: "HIGH",
-         levelColor: "text-red-500 bg-red-100",
-         message: `Your spending on ${highestIncrease.cat} is ${highestIncrease.pct}% higher than last month. Consider reducing it to stay on track with your budget.`,
+        title: "AI Insight",
+        level: "HIGH",
+        levelColor: "text-rose-600 bg-rose-100",
+        message: `Your spending on ${highestIncrease.cat} is ${highestIncrease.pct}% higher than last month. Consider trimming it to stay aligned with your targets.`,
       };
     }
-    
-    // Otherwise check savings rate
-    const income = cashFlowChartData.months[5].income;
-    const expense = cashFlowChartData.months[5].expense;
-    
+
+    const latestBucket =
+      cashFlowChartData.months[cashFlowChartData.months.length - 1];
+    const income = latestBucket?.income ?? 0;
+    const expense = latestBucket?.expense ?? 0;
+
     if (income > 0) {
       const savingsRate = ((income - expense) / income) * 100;
       if (savingsRate > 20) {
         return {
-           title: "AI Insight",
-           level: "GOOD",
-           levelColor: "text-teal-600 bg-teal-100",
-           message: `Great job! Your savings rate this month is ${Math.round(savingsRate)}%. You are doing excellent. Keep it up!`,
+          title: "AI Insight",
+          level: "GOOD",
+          levelColor: "text-teal-700 bg-teal-100",
+          message: `Strong cash discipline! Your ${period.toLowerCase()} savings rate is ${Math.round(savingsRate)}%. Keep routing surplus into your savings goals.`,
         };
       }
     }
-    
+
     return {
-       title: "AI Insight",
-       level: "NEUTRAL",
-       levelColor: "text-blue-500 bg-blue-100",
-       message: "Your spending looks normal. Keep tracking your expenses to ensure you meet your financial goals.",
+      title: "AI Insight",
+      level: "STEADY",
+      levelColor: "text-blue-600 bg-blue-100",
+      message:
+        "Your spending pace looks steady. Continue logging transactions to surface deeper category trends.",
     };
-  }, [categoryBreakdown, cashFlowChartData]);
+  }, [categoryBreakdown, cashFlowChartData, period]);
 
   return {
     balanceDistribution,
@@ -284,6 +363,6 @@ export const useAnalyticsHook = () => {
     cashFlowChartData,
     aiInsight,
     fmt,
-    currencySymbol
+    currencySymbol,
   };
 };

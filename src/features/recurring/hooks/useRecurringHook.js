@@ -40,11 +40,9 @@ export const useRecurringHook = () => {
   const dispatch = useDispatch();
   const { recurringItems } = useSelector((s) => s.recurring);
 
-  const now = new Date();
-  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-
   // Enrich each item with formatted next date and days-until
   const enriched = useMemo(() => {
+    const now = new Date();
     return recurringItems.map((r) => {
       const nextDateStr = r.nextDate || computeNextDate(r.frequency, r.dayOfMonth);
       const nextDate = new Date(nextDateStr + "T00:00:00");

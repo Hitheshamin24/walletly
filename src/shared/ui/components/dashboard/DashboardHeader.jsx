@@ -1,12 +1,12 @@
-import { Download, Plus } from "lucide-react";
+import { Download, BarChart3 } from "lucide-react";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
-import { useTransactionContext } from "../../../context/TransactionFormContext";
 
 const DashboardHeader = () => {
+  const navigate = useNavigate();
   const user = useSelector((s) => s.auth.user);
   const transactions = useSelector((s) => s.transactions.transactions);
-  const { setShowTransactionModal } = useTransactionContext();
   const firstName = user?.fullname?.split(" ")[0] ?? "there";
 
   const hour = new Date().getHours();
@@ -18,7 +18,15 @@ const DashboardHeader = () => {
       toast.info("No transactions to export yet");
       return;
     }
-    const headers = ["Date", "Type", "Category", "Account", "Method", "Amount", "Note"];
+    const headers = [
+      "Date",
+      "Type",
+      "Category",
+      "Account",
+      "Method",
+      "Amount",
+      "Note",
+    ];
     const rows = transactions.map((t) => [
       t.transactionDate || "",
       t.transactionType || "",
@@ -46,7 +54,7 @@ const DashboardHeader = () => {
           {greeting}, {firstName}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Here&apos;s a real-time snapshot of your balances, cash flow, and goals.
+          Real-time balances, monthly cash flow, and budget health at a glance.
         </p>
       </div>
 
@@ -62,11 +70,11 @@ const DashboardHeader = () => {
 
         <button
           type="button"
-          onClick={() => setShowTransactionModal(true)}
-          className="flex h-9 items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 text-xs font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700"
+          onClick={() => navigate("/main/analytics")}
+          className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-slate-800"
         >
-          <Plus size={14} strokeWidth={2.5} />
-          Add Transaction
+          <BarChart3 size={14} className="text-teal-400" />
+          View Reports
         </button>
       </div>
     </div>

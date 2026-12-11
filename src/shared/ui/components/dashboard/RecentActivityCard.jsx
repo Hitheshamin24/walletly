@@ -1,6 +1,7 @@
 import { ChevronRight, ClipboardList } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useDashboard } from "../../../hooks/useDashboard";
+import { useTransactionContext } from "../../../context/TransactionFormContext";
 import {
   getCategoryStyle,
   getAmountStyle,
@@ -24,7 +25,14 @@ const formatDate = (dateStr) => {
 
 const RecentActivityCard = () => {
   const { recentActivity, fmt } = useDashboard();
+  const { setEditingTransaction, setShowTransactionModal } =
+    useTransactionContext();
   const navigate = useNavigate();
+
+  const handleRowClick = (tx) => {
+    setEditingTransaction(tx);
+    setShowTransactionModal(true);
+  };
 
   return (
     <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -34,7 +42,7 @@ const RecentActivityCard = () => {
             Recent Activity
           </h3>
           <p className="mt-0.5 text-xs text-slate-500">
-            Latest ledger entries across your accounts
+            Click any entry to inspect or edit
           </p>
         </div>
 
@@ -71,7 +79,11 @@ const RecentActivityCard = () => {
             return (
               <div
                 key={t.id}
-                className="-mx-2 flex items-center gap-3.5 rounded-lg px-2 py-3 transition hover:bg-slate-50/80"
+                onClick={() => handleRowClick(t)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === "Enter" && handleRowClick(t)}
+                className="-mx-2 flex items-center gap-3.5 rounded-lg px-2.5 py-3 transition hover:bg-slate-50"
               >
                 <div
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${dotStyle.badge}`}
@@ -84,7 +96,8 @@ const RecentActivityCard = () => {
                     {t.transactionNote || t.transactionCategory || "Transaction"}
                   </p>
                   <p className="mt-0.5 text-xs capitalize text-slate-400">
-                    {t.transactionCategory} · {formatDate(t.transactionDate)}
+                    {t.transactionCategory} · {t.transactionAccount} ·{" "}
+                    {formatDate(t.transactionDate)}
                   </p>
                 </div>
 

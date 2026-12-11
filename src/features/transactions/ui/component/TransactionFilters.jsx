@@ -7,6 +7,7 @@ import {
   setSearch,
   setType,
 } from "../../state/filterSlice";
+import { useDashboard } from "../../../../shared/hooks/useDashboard";
 
 const TYPE_FILTERS = ["All", "Income", "Expense", "Transfer"];
 
@@ -38,7 +39,11 @@ const CATEGORY_OPTIONS = [
 const selectClass =
   "h-9 rounded-lg border border-slate-200 bg-slate-50/60 px-3 pr-7 text-xs font-medium text-slate-700 outline-none cursor-pointer transition hover:border-slate-300 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15";
 
-const TransactionFilters = ({ totalCount = 0 }) => {
+const TransactionFilters = ({
+  totalCount = 0,
+  summary = { income: 0, expense: 0, net: 0 },
+}) => {
+  const { fmt } = useDashboard();
   const accounts = useSelector((state) => state.accounts.accounts);
   const transactions = useSelector((state) => state.transactions.transactions);
   const dispatch = useDispatch();
@@ -132,14 +137,14 @@ const TransactionFilters = ({ totalCount = 0 }) => {
             type="text"
             value={search}
             onChange={(e) => dispatch(setSearch(e.target.value))}
-            placeholder="Search notes, category, method..."
+            placeholder="Search notes, category, account..."
             className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
           />
         </div>
       </div>
 
-      {/* Type pills + count */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+      {/* Type pills + live totals */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
         <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
           {TYPE_FILTERS.map((item, idx) => (
             <button
@@ -157,7 +162,15 @@ const TransactionFilters = ({ totalCount = 0 }) => {
           ))}
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-slate-500">
+        <div className="flex flex-wrap items-center gap-4 text-xs">
+          <span className="text-slate-500 tabular-nums">
+            Inflow:{" "}
+            <strong className="text-emerald-600">+{fmt(summary.income)}</strong>
+          </span>
+          <span className="text-slate-500 tabular-nums">
+            Outflow:{" "}
+            <strong className="text-rose-600">-{fmt(summary.expense)}</strong>
+          </span>
           {hasActiveFilter && (
             <button
               type="button"
@@ -165,11 +178,11 @@ const TransactionFilters = ({ totalCount = 0 }) => {
               className="flex items-center gap-1 font-semibold text-teal-600 hover:underline"
             >
               <RotateCcw size={12} />
-              Reset filters
+              Reset
             </button>
           )}
-          <span className="tabular-nums">
-            {totalCount} result{totalCount !== 1 ? "s" : ""}
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-600 tabular-nums">
+            {totalCount} row{totalCount !== 1 ? "s" : ""}
           </span>
         </div>
       </div>

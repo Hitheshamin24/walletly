@@ -26,11 +26,13 @@ export const useAccountHook = () => {
   });
 
   const handleAccounts = (data, accountToEdit, onClose) => {
-    const exists = accounts?.some(
-      (account) =>
-        account.accountNo === data.accountNo &&
-        account.id !== accountToEdit?.id,
-    );
+    const exists =
+      Boolean(data.accountNo) &&
+      accounts?.some(
+        (account) =>
+          account.accountNo === data.accountNo &&
+          account.id !== accountToEdit?.id,
+      );
     if (exists) return toast.error("Account number already exists");
 
     const initialBalance = (Number(data.initialBalance) || 0);

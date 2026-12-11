@@ -15,7 +15,8 @@ const AnalyticsPage = () => {
     cashFlowChartData,
     aiInsight,
     currencySymbol,
-  } = useAnalyticsHook();
+    fmt,
+  } = useAnalyticsHook(period);
 
   return (
     <div className="space-y-6">
@@ -26,6 +27,8 @@ const AnalyticsPage = () => {
         cashFlowData={cashFlowChartData}
         categories={categoryBreakdown}
         currencySymbol={currencySymbol}
+        fmt={fmt}
+        period={period}
       />
       <BalanceDistribution distribution={balanceDistribution} />
     </div>

@@ -1,5 +1,4 @@
-import { EllipsisVertical, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useAccountHook } from "../../hooks/useAccountsHook";
 
 const TYPE_STYLES = {
@@ -43,13 +42,18 @@ const AccountCard = ({
   account,
 }) => {
   const { deleteAccount } = useAccountHook();
-  const [openMenuModal, setOpenMenuModal] = useState(false);
 
   const typeKey = account?.accountType?.toLowerCase();
   const styles = TYPE_STYLES[typeKey] ?? DEFAULT_STYLE;
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+    <div
+      onClick={onEdit}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && onEdit()}
+      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+    >
       <div className={`h-1.5 w-full bg-linear-to-r ${styles.gradient}`} />
 
       <div className="flex flex-1 flex-col gap-4 p-5">
@@ -62,7 +66,7 @@ const AccountCard = ({
             </div>
 
             <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-slate-900">
+              <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-teal-700">
                 {account?.accountName}
               </h3>
               <span
@@ -73,51 +77,27 @@ const AccountCard = ({
             </div>
           </div>
 
-          {/* Menu */}
-          <div className="relative shrink-0">
+          {/* 1-Click Actions */}
+          <div
+            className="flex shrink-0 items-center gap-1 opacity-70 transition group-hover:opacity-100"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
-              onClick={() => setOpenMenuModal((prev) => !prev)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Account options"
+              type="button"
+              onClick={onEdit}
+              title="Edit account"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-teal-50 hover:text-teal-600"
             >
-              <EllipsisVertical size={16} />
+              <Pencil size={13} />
             </button>
-
-            {openMenuModal && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setOpenMenuModal(false)}
-                />
-                <div className="absolute right-0 top-9 z-50 w-32 overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onEdit();
-                      setOpenMenuModal(false);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-teal-700"
-                  >
-                    <Pencil size={13} strokeWidth={2} />
-                    <span>Edit</span>
-                  </button>
-
-                  <div className="mx-2 my-0.5 border-t border-slate-100" />
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      deleteAccount(account);
-                      setOpenMenuModal(false);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50"
-                  >
-                    <Trash2 size={13} strokeWidth={2} />
-                    <span>Delete</span>
-                  </button>
-                </div>
-              </>
-            )}
+            <button
+              type="button"
+              onClick={() => deleteAccount(account)}
+              title="Delete account"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+            >
+              <Trash2 size={13} />
+            </button>
           </div>
         </div>
 

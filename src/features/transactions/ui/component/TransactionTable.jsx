@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import {
-  MoreHorizontal,
   Pencil,
   Trash2,
   ChevronLeft,
@@ -21,7 +20,7 @@ const TABLE_HEADERS = [
   { label: "Account", align: "left" },
   { label: "Method", align: "left" },
   { label: "Amount", align: "right" },
-  { label: "Actions", align: "center", width: "w-16" },
+  { label: "Actions", align: "right", width: "w-24" },
 ];
 
 const ITEMS_PER_PAGE = 10;
@@ -31,7 +30,6 @@ const TransactionTable = ({
   setEditingTransaction,
   setShowTransactionModal,
 }) => {
-  const [openMenuIndex, setOpenMenuIndex] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const { deleteTransaction } = useTransactionData();
   const { fmt } = useDashboard();
@@ -53,6 +51,11 @@ const TransactionTable = ({
     transactions.length === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1;
   const endItem = Math.min(currentPage * ITEMS_PER_PAGE, transactions.length);
 
+  const handleEdit = (transaction) => {
+    setEditingTransaction(transaction);
+    setShowTransactionModal(true);
+  };
+
   if (transactions.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-white py-16 text-center shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -63,16 +66,16 @@ const TransactionTable = ({
           No matching transactions
         </p>
         <p className="text-xs text-slate-400">
-          Adjust your filters or add a new transaction to see entries here.
+          Adjust your filters or click Add Transaction to record an entry.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="overflow-visible rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       {/* Desktop Table */}
-      <div className="hidden overflow-visible md:block">
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-slate-200/70 bg-slate-50/70">
@@ -91,15 +94,18 @@ const TransactionTable = ({
             {paginatedTransactions.map((transaction, index) => (
               <tr
                 key={`${transaction.id || index}-${transaction.transactionDate}`}
-                className="group transition-colors hover:bg-slate-50/80"
+                onClick={() => handleEdit(transaction)}
+                className="group cursor-pointer transition-colors hover:bg-slate-50/90"
               >
                 <td className="whitespace-nowrap px-4 py-3.5 text-xs font-medium text-slate-500 tabular-nums">
                   {transaction.transactionDate}
                 </td>
 
                 <td className="px-4 py-3.5">
-                  <p className="max-w-56 truncate text-xs font-semibold text-slate-800 group-hover:text-slate-950">
-                    {transaction.transactionNote || "—"}
+                  <p className="max-w-56 truncate text-xs font-semibold text-slate-800 group-hover:text-teal-700">
+                    {transaction.transactionNote ||
+                      transaction.transactionCategory ||
+                      "—"}
                   </p>
                 </td>
 
@@ -146,51 +152,28 @@ const TransactionTable = ({
                   </span>
                 </td>
 
-                <td className="relative px-4 py-3.5 text-center">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenMenuIndex(openMenuIndex === index ? null : index)
-                    }
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-transparent text-slate-400 transition hover:border-slate-200 hover:bg-white hover:text-slate-700"
-                    aria-label="Transaction actions"
-                  >
-                    <MoreHorizontal size={15} />
-                  </button>
-
-                  {openMenuIndex === index && (
-                    <>
-                      <div
-                        className="fixed inset-0 z-10"
-                        onClick={() => setOpenMenuIndex(null)}
-                      />
-                      <div className="absolute right-4 top-10 z-20 w-32 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingTransaction(transaction);
-                            setShowTransactionModal(true);
-                            setOpenMenuIndex(null);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          <Pencil size={13} className="text-teal-600" />
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            deleteTransaction(transaction);
-                            setOpenMenuIndex(null);
-                          }}
-                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 size={13} className="text-rose-500" />
-                          Delete
-                        </button>
-                      </div>
-                    </>
-                  )}
+                <td
+                  className="px-4 py-3.5 text-right"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="inline-flex items-center justify-end gap-1 opacity-70 transition group-hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(transaction)}
+                      title="Edit transaction"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-teal-50 hover:text-teal-600"
+                    >
+                      <Pencil size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteTransaction(transaction)}
+                      title="Delete transaction"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -207,7 +190,8 @@ const TransactionTable = ({
           return (
             <div
               key={`${transaction.id || index}-${transaction.transactionDate}`}
-              className="p-4"
+              onClick={() => handleEdit(transaction)}
+              className="cursor-pointer p-4 transition hover:bg-slate-50"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -220,9 +204,12 @@ const TransactionTable = ({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div
+                  className="flex items-center gap-1"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <span
-                    className={`whitespace-nowrap text-sm font-semibold tabular-nums ${getAmountStyle(
+                    className={`mr-1 whitespace-nowrap text-sm font-semibold tabular-nums ${getAmountStyle(
                       transaction.transactionType,
                     )}`}
                   >
@@ -234,51 +221,22 @@ const TransactionTable = ({
                     {fmt(transaction.amount)}
                   </span>
 
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenMenuIndex(openMenuIndex === index ? null : index)
-                      }
-                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
-                    >
-                      <MoreHorizontal size={15} />
-                    </button>
-
-                    {openMenuIndex === index && (
-                      <>
-                        <div
-                          className="fixed inset-0 z-10"
-                          onClick={() => setOpenMenuIndex(null)}
-                        />
-                        <div className="absolute right-0 top-8 z-20 w-32 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingTransaction(transaction);
-                              setShowTransactionModal(true);
-                              setOpenMenuIndex(null);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                          >
-                            <Pencil size={13} className="text-teal-600" />
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              deleteTransaction(transaction);
-                              setOpenMenuIndex(null);
-                            }}
-                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50"
-                          >
-                            <Trash2 size={13} className="text-rose-500" />
-                            Delete
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleEdit(transaction)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-teal-50 hover:text-teal-600"
+                    aria-label="Edit"
+                  >
+                    <Pencil size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteTransaction(transaction)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                    aria-label="Delete"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </div>
 

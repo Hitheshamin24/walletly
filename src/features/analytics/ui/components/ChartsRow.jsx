@@ -1,14 +1,19 @@
+import { useState } from "react";
+
 /* ── Cash Flow bar chart ──────────────────────────────────── */
-const CashFlowChart = ({ cashFlowData, currencySymbol }) => {
+const CashFlowChart = ({ cashFlowData, currencySymbol, fmt, period = "Monthly" }) => {
   const { months, chartMax, yLabels } = cashFlowData;
+  const [hoveredKey, setHoveredKey] = useState(null);
 
   return (
     <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Cash Flow</h2>
+          <h2 className="text-base font-semibold text-slate-900">
+            {period} Cash Flow
+          </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Monthly income vs. expenses (last 6 months)
+            Hover a bar group for exact inflow, outflow &amp; net figures
           </p>
         </div>
 
@@ -24,7 +29,7 @@ const CashFlowChart = ({ cashFlowData, currencySymbol }) => {
         </div>
       </div>
 
-      <div className="relative h-60 pt-2">
+      <div className="relative h-64 pt-2">
         {/* Grid lines */}
         <div className="absolute inset-0 bottom-6 flex flex-col justify-between">
           {yLabels.map((value) => (
@@ -39,36 +44,83 @@ const CashFlowChart = ({ cashFlowData, currencySymbol }) => {
           ))}
         </div>
 
-        {/* Bars */}
+        {/* Bars with hover tooltips */}
         <div className="absolute bottom-0 left-14 right-2 top-2 flex items-end justify-around">
-          {months.map((item) => (
-            <div
-              key={item.month}
-              className="group flex h-full w-12 flex-col items-center justify-end"
-            >
-              <div className="flex h-[calc(100%-24px)] items-end gap-1.5">
-                <div
-                  className="w-3.5 rounded-t-md bg-teal-600 transition-all duration-500 group-hover:bg-teal-700"
-                  style={{
-                    height: `${chartMax > 0 ? (item.income / chartMax) * 100 : 0}%`,
-                    minHeight: item.income > 0 ? "4px" : "0",
-                  }}
-                  title={`Income: ${currencySymbol}${item.income}`}
-                />
-                <div
-                  className="w-3.5 rounded-t-md bg-rose-400 transition-all duration-500 group-hover:bg-rose-500"
-                  style={{
-                    height: `${chartMax > 0 ? (item.expense / chartMax) * 100 : 0}%`,
-                    minHeight: item.expense > 0 ? "4px" : "0",
-                  }}
-                  title={`Expense: ${currencySymbol}${item.expense}`}
-                />
+          {months.map((item) => {
+            const isHovered = hoveredKey === item.key;
+            const net = item.income - item.expense;
+            return (
+              <div
+                key={item.key}
+                onMouseEnter={() => setHoveredKey(item.key)}
+                onMouseLeave={() => setHoveredKey(null)}
+                className={`relative flex h-full w-16 flex-col items-center justify-end rounded-lg px-1 transition ${
+                  isHovered ? "bg-slate-50/90" : ""
+                }`}
+              >
+                {isHovered && (
+                  <div className="pointer-events-none absolute -top-2 z-20 w-40 -translate-y-full rounded-xl border border-slate-800 bg-slate-950 p-2.5 text-[11px] text-white shadow-xl">
+                    <p className="mb-1.5 font-semibold text-slate-200">
+                      {item.month}
+                    </p>
+                    <div className="space-y-1 tabular-nums">
+                      <div className="flex justify-between">
+                        <span className="text-teal-400">Income</span>
+                        <span className="font-semibold">
+                          {fmt ? fmt(item.income) : `${currencySymbol}${item.income}`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-rose-400">Expense</span>
+                        <span className="font-semibold">
+                          {fmt ? fmt(item.expense) : `${currencySymbol}${item.expense}`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between border-t border-slate-800 pt-1">
+                        <span className="text-slate-400">Net</span>
+                        <span
+                          className={`font-bold ${
+                            net >= 0 ? "text-emerald-400" : "text-rose-400"
+                          }`}
+                        >
+                          {net >= 0 ? "+" : ""}
+                          {fmt ? fmt(net) : `${currencySymbol}${net}`}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex h-[calc(100%-24px)] items-end gap-1.5">
+                  <div
+                    className={`w-3.5 rounded-t-md transition-all duration-300 ${
+                      isHovered ? "bg-teal-500" : "bg-teal-600"
+                    }`}
+                    style={{
+                      height: `${chartMax > 0 ? (item.income / chartMax) * 100 : 0}%`,
+                      minHeight: item.income > 0 ? "4px" : "0",
+                    }}
+                  />
+                  <div
+                    className={`w-3.5 rounded-t-md transition-all duration-300 ${
+                      isHovered ? "bg-rose-500" : "bg-rose-400"
+                    }`}
+                    style={{
+                      height: `${chartMax > 0 ? (item.expense / chartMax) * 100 : 0}%`,
+                      minHeight: item.expense > 0 ? "4px" : "0",
+                    }}
+                  />
+                </div>
+                <span
+                  className={`mt-2 h-4 truncate text-[11px] font-medium ${
+                    isHovered ? "font-semibold text-slate-900" : "text-slate-500"
+                  }`}
+                >
+                  {item.month}
+                </span>
               </div>
-              <span className="mt-2 h-4 text-[11px] font-medium text-slate-500">
-                {item.month}
-              </span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
@@ -133,11 +185,13 @@ const CategoryBreakdown = ({ categories }) => (
 );
 
 /* ── Charts row (cash flow + category) ───────────────────── */
-const ChartsRow = ({ cashFlowData, categories, currencySymbol }) => (
+const ChartsRow = ({ cashFlowData, categories, currencySymbol, fmt, period }) => (
   <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.9fr)]">
     <CashFlowChart
       cashFlowData={cashFlowData}
       currencySymbol={currencySymbol}
+      fmt={fmt}
+      period={period}
     />
     <CategoryBreakdown categories={categories} />
   </div>
