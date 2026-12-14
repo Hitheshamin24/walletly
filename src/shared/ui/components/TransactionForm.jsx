@@ -68,16 +68,15 @@ const TransactionForm = () => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 px-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 px-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 p-1.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 p-1.5">
               <img
                 src="/walletlyLogo.png"
                 alt="Walletly"
@@ -85,10 +84,10 @@ const TransactionForm = () => {
               />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-sm font-semibold text-zinc-900">
                 {editingTransaction ? "Update Transaction" : "New Transaction"}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-zinc-500">
                 {editingTransaction
                   ? "Modify ledger entry details"
                   : "Record income, expense, or transfer"}
@@ -99,22 +98,21 @@ const TransactionForm = () => {
           <button
             onClick={onClose}
             type="button"
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
           >
             <X size={16} />
           </button>
         </div>
 
-        {/* Missing Account Guard */}
-        {(!accounts || accounts.length === 0) ? (
+        {!accounts || accounts.length === 0 ? (
           <div className="px-6 py-8 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-600">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
               <Landmark size={22} />
             </div>
-            <h3 className="text-sm font-semibold text-slate-900">
+            <h3 className="text-sm font-semibold text-zinc-900">
               Create an account first
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-500">
               Every transaction belongs to a bank account, card, or wallet so
               your balances stay accurate.
             </p>
@@ -122,7 +120,7 @@ const TransactionForm = () => {
               <button
                 type="button"
                 onClick={onClose}
-                className="h-9 rounded-lg border border-slate-200 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="h-9 rounded-lg border border-zinc-200 px-4 text-xs font-semibold text-zinc-600 hover:bg-zinc-50"
               >
                 Cancel
               </button>
@@ -132,7 +130,7 @@ const TransactionForm = () => {
                   onClose();
                   navigate("/main/accounts");
                 }}
-                className="flex h-9 items-center gap-1.5 rounded-lg bg-teal-600 px-4 text-xs font-semibold text-white hover:bg-teal-700"
+                className="flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 Go to Accounts
                 <ArrowRight size={14} />
@@ -141,25 +139,23 @@ const TransactionForm = () => {
           </div>
         ) : (
           <>
-            {/* Form */}
             <form
               id="transaction-form"
               onSubmit={handleSubmit(onSubmit, handleErrors)}
               className="space-y-4 px-5 py-5"
             >
-              {/* Transaction Type */}
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                   Transaction Type
                 </label>
-                <div className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1">
+                <div className="grid grid-cols-3 gap-1 rounded-xl bg-zinc-100 p-1">
                   <button
                     onClick={() => handleTypeChange("expense")}
                     type="button"
                     className={`h-9 rounded-lg text-xs font-semibold transition-all ${
                       selectedType === "expense"
                         ? "bg-white text-rose-600 shadow-xs"
-                        : "text-slate-500 hover:text-slate-700"
+                        : "text-zinc-500 hover:text-zinc-800"
                     }`}
                   >
                     Expense
@@ -171,7 +167,7 @@ const TransactionForm = () => {
                     className={`h-9 rounded-lg text-xs font-semibold transition-all ${
                       selectedType === "income"
                         ? "bg-white text-emerald-600 shadow-xs"
-                        : "text-slate-500 hover:text-slate-700"
+                        : "text-zinc-500 hover:text-zinc-800"
                     }`}
                   >
                     Income
@@ -182,8 +178,8 @@ const TransactionForm = () => {
                     type="button"
                     className={`h-9 rounded-lg text-xs font-semibold transition-all ${
                       selectedType === "transfer"
-                        ? "bg-white text-blue-600 shadow-xs"
-                        : "text-slate-500 hover:text-slate-700"
+                        ? "bg-white text-indigo-600 shadow-xs"
+                        : "text-zinc-500 hover:text-zinc-800"
                     }`}
                   >
                     Transfer
@@ -191,10 +187,9 @@ const TransactionForm = () => {
                 </div>
               </div>
 
-              {/* Amount + Quick chips */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">
+                  <label className="text-xs font-semibold text-zinc-700">
                     Amount
                   </label>
                   <div className="flex items-center gap-1">
@@ -203,7 +198,7 @@ const TransactionForm = () => {
                         key={amt}
                         type="button"
                         onClick={() => setValue("amount", String(amt))}
-                        className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 transition hover:bg-teal-50 hover:text-teal-700"
+                        className="rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 transition hover:bg-indigo-50 hover:text-indigo-700"
                       >
                         {account?.currency || "$"}
                         {amt}
@@ -212,7 +207,7 @@ const TransactionForm = () => {
                   </div>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-zinc-400">
                     {account?.currency || "$"}
                   </span>
                   <input
@@ -223,22 +218,21 @@ const TransactionForm = () => {
                     step="0.01"
                     min="0.01"
                     placeholder="0.00"
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3.5 text-sm font-medium text-slate-800 tabular-nums outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                    className="h-10 w-full rounded-lg border border-zinc-200 bg-white pl-8 pr-3.5 text-sm font-medium text-zinc-900 tabular-nums outline-none transition placeholder:text-zinc-400 hover:border-zinc-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15"
                   />
                 </div>
               </div>
 
-              {/* Category + Payment Method */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                     Category
                   </label>
                   <select
                     {...register("transactionCategory", {
                       required: "Category is required",
                     })}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                    className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15"
                   >
                     <option value="">Select category</option>
 
@@ -285,14 +279,14 @@ const TransactionForm = () => {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                     Payment Method
                   </label>
                   <select
                     {...register("paymentMethod", {
                       required: "Payment method is required",
                     })}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                    className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15"
                   >
                     <option value="">Select method</option>
                     <option value="cash">Cash</option>
@@ -303,10 +297,9 @@ const TransactionForm = () => {
                 </div>
               </div>
 
-              {/* Date + Account */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                     Date
                   </label>
                   <input
@@ -314,19 +307,19 @@ const TransactionForm = () => {
                       required: "Date is required",
                     })}
                     type="date"
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                    className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                     Account
                   </label>
                   <select
                     {...register("transactionAccount", {
                       required: "Account is required",
                     })}
-                    className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                    className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-xs font-medium text-zinc-700 outline-none transition hover:border-zinc-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15"
                   >
                     {accounts?.map((val) => (
                       <option key={val.id} value={val.id}>
@@ -337,27 +330,25 @@ const TransactionForm = () => {
                 </div>
               </div>
 
-              {/* Notes */}
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-zinc-700">
                   Notes{" "}
-                  <span className="font-normal text-slate-400">(Optional)</span>
+                  <span className="font-normal text-zinc-400">(Optional)</span>
                 </label>
                 <textarea
                   {...register("transactionNote")}
                   placeholder="Add description, merchant, or tag..."
                   rows={2}
-                  className="w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                  className="w-full resize-none rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs text-zinc-900 outline-none transition placeholder:text-zinc-400 hover:border-zinc-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/15"
                 />
               </div>
             </form>
 
-            {/* Footer */}
-            <div className="flex justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+            <div className="flex justify-end gap-2.5 border-t border-zinc-100 bg-zinc-50/70 px-5 py-3.5">
               <button
                 onClick={onClose}
                 type="button"
-                className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+                className="h-9 rounded-lg border border-zinc-200 bg-white px-4 text-xs font-semibold text-zinc-600 transition hover:bg-zinc-100"
               >
                 Cancel
               </button>
@@ -365,7 +356,7 @@ const TransactionForm = () => {
               <button
                 type="submit"
                 form="transaction-form"
-                className="flex h-9 items-center gap-1.5 rounded-lg bg-teal-600 px-4 text-xs font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700"
+                className="flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-xs shadow-indigo-600/20 transition hover:bg-indigo-700"
               >
                 <Check size={14} strokeWidth={2.5} />
                 {editingTransaction ? "Update Transaction" : "Save Transaction"}

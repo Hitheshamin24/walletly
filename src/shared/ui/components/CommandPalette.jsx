@@ -92,7 +92,7 @@ const CommandPalette = ({ isOpen, onClose }) => {
       {
         id: "logout",
         label: "Sign Out",
-        hint: "Lock workspace & return to login",
+        hint: "Return to login screen",
         group: "Account",
         icon: LogOut,
         run: () => logoutUser(),
@@ -154,32 +154,30 @@ const CommandPalette = ({ isOpen, onClose }) => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 px-4 pt-24 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-zinc-900/40 px-4 pt-24 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-2xl"
       >
-        {/* Search Input */}
-        <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3.5">
-          <Search size={16} className="shrink-0 text-slate-400" />
+        <div className="flex items-center gap-3 border-b border-zinc-100 px-4 py-3.5">
+          <Search size={16} className="shrink-0 text-zinc-400" />
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command or jump to a page..."
-            className="w-full bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+            className="w-full bg-transparent text-sm text-zinc-800 outline-none placeholder:text-zinc-400"
           />
-          <kbd className="rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400">
+          <kbd className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-400">
             ESC
           </kbd>
         </div>
 
-        {/* Results */}
         <div className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-xs text-slate-400">
+            <p className="py-8 text-center text-xs text-zinc-400">
               No matching commands found
             </p>
           ) : (
@@ -197,27 +195,27 @@ const CommandPalette = ({ isOpen, onClose }) => {
                   }}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
                     isSelected
-                      ? "bg-teal-50 text-teal-900"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-indigo-50 text-indigo-950"
+                      : "text-zinc-700 hover:bg-zinc-50"
                   }`}
                 >
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                       isSelected
-                        ? "bg-teal-600 text-white"
-                        : "bg-slate-100 text-slate-500"
+                        ? "bg-indigo-600 text-white"
+                        : "bg-zinc-100 text-zinc-500"
                     }`}
                   >
                     <Icon size={15} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold">{cmd.label}</p>
-                    <p className="truncate text-[11px] text-slate-400">
+                    <p className="truncate text-[11px] text-zinc-400">
                       {cmd.hint}
                     </p>
                   </div>
                   {isSelected && (
-                    <CornerDownLeft size={13} className="text-teal-600" />
+                    <CornerDownLeft size={13} className="text-indigo-600" />
                   )}
                 </button>
               );

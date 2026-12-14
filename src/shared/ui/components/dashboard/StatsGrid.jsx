@@ -16,7 +16,10 @@ const StatsGrid = () => {
 
   const savingsRate =
     stats.monthlyIncome > 0
-      ? Math.round(((stats.monthlyIncome - stats.monthlyExpense) / stats.monthlyIncome) * 100)
+      ? Math.round(
+          ((stats.monthlyIncome - stats.monthlyExpense) / stats.monthlyIncome) *
+            100,
+        )
       : 0;
 
   const secondaryStats = [
@@ -35,7 +38,7 @@ const StatsGrid = () => {
       sub: "Outflow this month",
       badgeStyle:
         stats.monthlyExpense === 0
-          ? "bg-slate-100 text-slate-600"
+          ? "bg-zinc-100 text-zinc-600"
           : "bg-rose-50 text-rose-600",
       iconWrap: "bg-rose-50 text-rose-500 ring-rose-600/10",
       icon: TrendingDown,
@@ -66,12 +69,12 @@ const StatsGrid = () => {
         role="button"
         tabIndex={0}
         onKeyDown={(e) => e.key === "Enter" && navigate("/main/accounts")}
-        className="group relative overflow-hidden rounded-xl bg-slate-950 p-5 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+        className="group relative overflow-hidden rounded-xl bg-linear-to-br from-indigo-600 to-violet-700 p-5 text-white shadow-sm shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:shadow-md"
       >
-        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-teal-500/20 blur-2xl" />
+        <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
         <div className="relative z-10 mb-3 flex items-center justify-between">
-          <p className="text-xs font-medium text-slate-300">Total Balance</p>
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-teal-400">
+          <p className="text-xs font-medium text-indigo-100">Total Balance</p>
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white">
             <Wallet size={15} />
           </div>
         </div>
@@ -81,11 +84,10 @@ const StatsGrid = () => {
             {fmt(stats.totalBalance)}
           </h3>
           <div className="flex items-center justify-between text-[11px]">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-500/15 px-2 py-0.5 font-medium text-teal-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+            <span className="inline-flex items-center rounded-md bg-white/15 px-2 py-0.5 font-medium text-white">
               {accounts.length} account{accounts.length !== 1 ? "s" : ""}
             </span>
-            <span className="inline-flex items-center gap-0.5 text-slate-400 transition group-hover:text-white">
+            <span className="inline-flex items-center gap-0.5 text-indigo-100 transition group-hover:text-white">
               Accounts <ArrowUpRight size={12} />
             </span>
           </div>
@@ -102,10 +104,10 @@ const StatsGrid = () => {
             role="button"
             tabIndex={0}
             onKeyDown={(e) => e.key === "Enter" && stat.onClick()}
-            className="group rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm"
+            className="group rounded-xl border border-zinc-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.04)] transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-sm"
           >
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-xs font-medium text-slate-500">{stat.title}</p>
+              <p className="text-xs font-medium text-zinc-500">{stat.title}</p>
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-lg ring-1 ring-inset ${stat.iconWrap}`}
               >
@@ -114,7 +116,7 @@ const StatsGrid = () => {
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+              <h3 className="text-2xl font-bold tracking-tight text-zinc-900 tabular-nums">
                 {stat.value}
               </h3>
               <div className="flex items-center justify-between">
@@ -125,7 +127,7 @@ const StatsGrid = () => {
                 </span>
                 <ArrowUpRight
                   size={13}
-                  className="text-slate-300 transition group-hover:text-slate-600"
+                  className="text-zinc-300 transition group-hover:text-zinc-600"
                 />
               </div>
             </div>

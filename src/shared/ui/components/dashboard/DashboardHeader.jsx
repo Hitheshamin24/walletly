@@ -50,11 +50,11 @@ const DashboardHeader = () => {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
           {greeting}, {firstName}
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Real-time balances, monthly cash flow, and budget health at a glance.
+        <p className="mt-1 text-sm text-zinc-500">
+          Overview of your balances, monthly cash flow, and budget status.
         </p>
       </div>
 
@@ -62,19 +62,19 @@ const DashboardHeader = () => {
         <button
           type="button"
           onClick={handleExport}
-          className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
+          className="flex h-9 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 text-xs font-semibold text-zinc-700 shadow-2xs transition hover:bg-zinc-50"
         >
-          <Download size={14} className="text-slate-500" />
+          <Download size={14} className="text-zinc-500" />
           Export CSV
         </button>
 
         <button
           type="button"
           onClick={() => navigate("/main/analytics")}
-          className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-slate-800"
+          className="flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-xs shadow-indigo-600/20 transition hover:bg-indigo-700"
         >
-          <BarChart3 size={14} className="text-teal-400" />
-          View Reports
+          <BarChart3 size={14} />
+          Analytics
         </button>
       </div>
     </div>

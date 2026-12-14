@@ -2,17 +2,17 @@ import { useDashboard } from "../../../hooks/useDashboard";
 
 const DOT_COLORS = [
   "bg-indigo-600",
-  "bg-teal-500",
+  "bg-emerald-500",
   "bg-amber-500",
-  "bg-orange-500",
-  "bg-slate-300",
+  "bg-rose-500",
+  "bg-zinc-300",
 ];
 
 const buildGradient = (slices) => {
-  const colors = ["#4f46e5", "#14b8a6", "#f59e0b", "#f97316", "#cbd5e1"];
+  const colors = ["#4f46e5", "#10b981", "#f59e0b", "#f43f5e", "#d4d4d8"];
   let deg = 0;
   const parts = slices.map(([, amount], i) => {
-    const color = colors[i] ?? "#cbd5e1";
+    const color = colors[i] ?? "#d4d4d8";
     return { color, amount };
   });
   const total = parts.reduce((s, p) => s + p.amount, 0) || 1;
@@ -32,18 +32,18 @@ const ExpenseBreakdownCard = () => {
   const isEmpty = categories.length === 0;
 
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="rounded-xl border border-zinc-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(24,24,27,0.04)]">
       <div className="mb-4">
-        <h3 className="text-sm font-semibold text-slate-900">
+        <h3 className="text-sm font-semibold text-zinc-900">
           Expense Breakdown
         </h3>
-        <p className="mt-0.5 text-xs text-slate-500">Top categories this month</p>
+        <p className="mt-0.5 text-xs text-zinc-500">Top categories this month</p>
       </div>
 
       {isEmpty ? (
-        <div className="flex flex-col items-center justify-center gap-2 py-8 text-slate-400">
-          <div className="h-24 w-24 rounded-full border-4 border-dashed border-slate-200" />
-          <p className="mt-1 text-xs font-medium text-slate-500">
+        <div className="flex flex-col items-center justify-center gap-2 py-8 text-zinc-400">
+          <div className="h-24 w-24 rounded-full border-4 border-dashed border-zinc-200" />
+          <p className="mt-1 text-xs font-medium text-zinc-500">
             No expenses this month
           </p>
         </div>
@@ -55,10 +55,10 @@ const ExpenseBreakdownCard = () => {
               style={{ background: buildGradient(categories) }}
             >
               <div className="absolute inset-5 flex flex-col items-center justify-center rounded-full bg-white shadow-inner">
-                <span className="text-[11px] font-medium text-slate-400">
+                <span className="text-[11px] font-medium text-zinc-400">
                   Total
                 </span>
-                <strong className="text-base font-bold text-slate-900 tabular-nums">
+                <strong className="text-base font-bold text-zinc-900 tabular-nums">
                   {fmt(total)}
                 </strong>
               </div>
@@ -73,15 +73,15 @@ const ExpenseBreakdownCard = () => {
                   key={name}
                   className="flex items-center justify-between text-xs"
                 >
-                  <span className="flex items-center gap-2 capitalize text-slate-600">
+                  <span className="flex items-center gap-2 capitalize text-zinc-600">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${DOT_COLORS[index] ?? "bg-slate-300"}`}
+                      className={`h-2.5 w-2.5 rounded-full ${DOT_COLORS[index] ?? "bg-zinc-300"}`}
                     />
                     {name}
                   </span>
                   <div className="flex items-center gap-2 tabular-nums">
-                    <span className="text-slate-400">{fmt(amount)}</span>
-                    <span className="w-8 text-right font-semibold text-slate-700">
+                    <span className="text-zinc-400">{fmt(amount)}</span>
+                    <span className="w-8 text-right font-semibold text-zinc-700">
                       {pct}%
                     </span>
                   </div>
