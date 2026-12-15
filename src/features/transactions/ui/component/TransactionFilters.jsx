@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { Search, RotateCcw } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setAccount,
@@ -36,19 +36,31 @@ const CATEGORY_OPTIONS = [
 ];
 
 const selectClass =
-  "h-7 rounded-md border border-slate-200 bg-slate-50 px-2 pr-6 text-[9px] font-medium text-slate-600 outline-none appearance-none cursor-pointer focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20 hover:border-slate-300 transition";
+  "h-9 rounded-lg border border-slate-200 bg-slate-50/60 px-3 pr-7 text-xs font-medium text-slate-700 outline-none cursor-pointer transition hover:border-slate-300 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15";
 
-const TransactionFilters = () => {
+const TransactionFilters = ({ totalCount = 0 }) => {
   const accounts = useSelector((state) => state.accounts.accounts);
   const transactions = useSelector((state) => state.transactions.transactions);
   const dispatch = useDispatch();
-  const { type,account,date,category,search } = useSelector((state) => state.filter);
+  const { type, account, date, category, search } = useSelector(
+    (state) => state.filter,
+  );
 
   const index = TYPE_FILTERS.findIndex(
     (ty) => ty.toLowerCase() === type.toLowerCase(),
   );
-
   const activeIndex = index === -1 ? 0 : index;
+
+  const hasActiveFilter = Boolean(type || account || date || category || search);
+
+  const resetFilters = () => {
+    dispatch(setType(""));
+    dispatch(setAccount(""));
+    dispatch(setDate(""));
+    dispatch(setCategory(""));
+    dispatch(setSearch(""));
+  };
+
   const monthOptions = [
     { label: "All Time", value: "" },
     ...Array.from(
@@ -68,10 +80,11 @@ const TransactionFilters = () => {
   ];
 
   return (
-    <div className="mb-4 rounded-lg border border-slate-200 bg-white p-2.5 shadow-[0_1px_4px_rgba(15,23,42,0.05)]">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <div className="flex flex-wrap items-center gap-2.5">
         {/* Month */}
-        <select value={date}
+        <select
+          value={date}
           onChange={(e) => dispatch(setDate(e.target.value))}
           className={selectClass}
         >
@@ -110,37 +123,55 @@ const TransactionFilters = () => {
         </select>
 
         {/* Search */}
-        <div className="relative ml-auto w-full sm:w-40">
+        <div className="relative ml-auto w-full sm:w-64">
           <Search
-            size={11}
-            className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+            size={14}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
           />
           <input
             type="text"
             value={search}
             onChange={(e) => dispatch(setSearch(e.target.value))}
-            placeholder="Search..."
-            className="h-7 w-full rounded-md border border-slate-200 bg-slate-50 pl-7 pr-2 text-[9px] text-slate-600 outline-none placeholder:text-slate-400 focus:border-teal-500 focus:ring-1 focus:ring-teal-500/20"
+            placeholder="Search notes, category, method..."
+            className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-9 pr-3 text-xs text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
           />
         </div>
       </div>
 
-      {/* Type pills */}
-      <div className="mt-2 flex items-center gap-1.5">
-        {TYPE_FILTERS.map((item, index) => (
-          <button
-            key={item}
-            onClick={() => dispatch(setType(item==="All"?"":item))}
-            type="button"
-            className={`rounded px-2.5 py-1 text-[8px] font-medium transition ${
-              activeIndex === index
-                ? "bg-teal-700 text-white"
-                : "text-slate-400 hover:bg-slate-100"
-            }`}
-          >
-            {item}
-          </button>
-        ))}
+      {/* Type pills + count */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div className="inline-flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+          {TYPE_FILTERS.map((item, idx) => (
+            <button
+              key={item}
+              onClick={() => dispatch(setType(item === "All" ? "" : item))}
+              type="button"
+              className={`rounded-md px-3 py-1 text-xs font-semibold transition ${
+                activeIndex === idx
+                  ? "bg-white text-teal-700 shadow-2xs"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3 text-xs text-slate-500">
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="flex items-center gap-1 font-semibold text-teal-600 hover:underline"
+            >
+              <RotateCcw size={12} />
+              Reset filters
+            </button>
+          )}
+          <span className="tabular-nums">
+            {totalCount} result{totalCount !== 1 ? "s" : ""}
+          </span>
+        </div>
       </div>
     </div>
   );

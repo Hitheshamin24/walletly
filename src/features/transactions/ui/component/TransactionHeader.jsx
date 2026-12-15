@@ -1,27 +1,60 @@
-import { Plus, Upload } from "lucide-react";
+import { Plus, Download } from "lucide-react";
+import { toast } from "react-toastify";
 
-const TransactionHeader = ({ setShowTransactionModal }) => {
+const TransactionHeader = ({ setShowTransactionModal, transactions = [] }) => {
+  const handleExport = () => {
+    if (!transactions.length) {
+      toast.info("No matching transactions to export");
+      return;
+    }
+    const headers = ["Date", "Type", "Category", "Account", "Method", "Amount", "Note"];
+    const rows = transactions.map((t) => [
+      t.transactionDate || "",
+      t.transactionType || "",
+      t.transactionCategory || "",
+      t.transactionAccount || "",
+      t.paymentMethod || "",
+      t.amount ?? 0,
+      `"${String(t.transactionNote || "").replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `walletly-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${transactions.length} transactions`);
+  };
+
   return (
-    <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <h1 className="text-xl font-bold tracking-tight text-slate-900">
-        Transactions
-      </h1>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Transactions
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Search, filter, and manage every ledger entry across your accounts.
+        </p>
+      </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
-          className="flex h-8 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-[10px] font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50"
+          onClick={handleExport}
+          className="flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50"
         >
-          <Upload size={11} />
-          Import/Export
+          <Download size={14} className="text-slate-500" />
+          Export CSV
         </button>
 
         <button
           type="button"
           onClick={() => setShowTransactionModal(true)}
-          className="flex h-8 items-center gap-1.5 rounded-md bg-teal-700 px-3 text-[10px] font-semibold text-white shadow-sm transition hover:bg-teal-800 cursor-pointer"
+          className="flex h-9 items-center gap-1.5 rounded-lg bg-teal-600 px-3.5 text-xs font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700"
         >
-          <Plus size={12} />
+          <Plus size={14} strokeWidth={2.5} />
           Add Transaction
         </button>
       </div>

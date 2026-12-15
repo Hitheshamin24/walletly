@@ -3,18 +3,19 @@ import { X, Check } from "lucide-react";
 import { useGoalHook, useGoalForm } from "../../hooks/useGoalHook";
 
 const COLORS = [
-  { label: "Teal",   value: "#0f766e" },
-  { label: "Blue",   value: "#2563eb" },
+  { label: "Teal", value: "#0f766e" },
+  { label: "Blue", value: "#2563eb" },
   { label: "Indigo", value: "#4f46e5" },
-  { label: "Amber",  value: "#d97706" },
-  { label: "Rose",   value: "#e11d48" },
+  { label: "Amber", value: "#d97706" },
+  { label: "Rose", value: "#e11d48" },
   { label: "Violet", value: "#7c3aed" },
-  { label: "Green",  value: "#16a34a" },
+  { label: "Green", value: "#16a34a" },
 ];
 
 const GoalForm = ({ onClose, goalToEdit }) => {
   const { createGoal, editGoal } = useGoalHook();
-  const { register, handleSubmit, reset, watch, setValue, handleError } = useGoalForm();
+  const { register, handleSubmit, reset, watch, setValue, handleError } =
+    useGoalForm();
 
   const selectedColor = watch("color");
 
@@ -39,37 +40,49 @@ const GoalForm = ({ onClose, goalToEdit }) => {
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-xs"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-96 max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+        className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl"
       >
-        {/* Header */}
-        <div className="flex h-11 items-center justify-between border-b border-slate-200 px-4">
-          <h2 className="text-xs font-semibold text-slate-800">
-            {goalToEdit ? "Edit Goal" : "Create New Goal"}
-          </h2>
-          <button type="button" onClick={onClose} className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-100">
-            <X size={15} />
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-900">
+              {goalToEdit ? "Edit Goal" : "Create New Goal"}
+            </h2>
+            <p className="text-xs text-slate-500">
+              Set your savings target and deadline
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          >
+            <X size={16} />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit, handleError)} className="space-y-3 px-4 py-4">
-          {/* Title */}
+        <form
+          onSubmit={handleSubmit(onSubmit, handleError)}
+          className="space-y-4 px-5 py-5"
+        >
           <div>
-            <label className="mb-1 block text-[10px] font-medium text-slate-700">Goal Title</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Goal Title
+            </label>
             <input
               {...register("title", { required: "Title is required" })}
-              placeholder="e.g. Japan Trip 2025"
-              className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-1 focus:ring-teal-600/20"
+              placeholder="e.g. Emergency Fund"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
             />
           </div>
 
-          {/* Target Amount */}
           <div>
-            <label className="mb-1 block text-[10px] font-medium text-slate-700">Target Amount</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Target Amount
+            </label>
             <input
               {...register("targetAmount", {
                 required: "Target amount is required",
@@ -79,15 +92,15 @@ const GoalForm = ({ onClose, goalToEdit }) => {
               min="1"
               step="0.01"
               placeholder="5000.00"
-              className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-1 focus:ring-teal-600/20"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 tabular-nums outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
             />
           </div>
 
-          {/* Initial saved — only on create */}
           {!goalToEdit && (
             <div>
-              <label className="mb-1 block text-[10px] font-medium text-slate-700">
-                Already Saved <span className="text-slate-400">(optional)</span>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Already Saved{" "}
+                <span className="font-normal text-slate-400">(optional)</span>
               </label>
               <input
                 {...register("initialSaved")}
@@ -95,34 +108,39 @@ const GoalForm = ({ onClose, goalToEdit }) => {
                 min="0"
                 step="0.01"
                 placeholder="0.00"
-                className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none placeholder:text-slate-400 focus:border-teal-600 focus:ring-1 focus:ring-teal-600/20"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-800 tabular-nums outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
               />
             </div>
           )}
 
-          {/* Deadline */}
           <div>
-            <label className="mb-1 block text-[10px] font-medium text-slate-700">
-              Deadline <span className="text-slate-400">(optional)</span>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Target Date{" "}
+              <span className="font-normal text-slate-400">(optional)</span>
             </label>
             <input
               {...register("deadline")}
               type="date"
-              className="h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-700 outline-none focus:border-teal-600 focus:ring-1 focus:ring-teal-600/20"
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
             />
           </div>
 
-          {/* Color */}
           <div>
-            <label className="mb-1.5 block text-[10px] font-medium text-slate-700">Color</label>
-            <div className="flex gap-2">
+            <label className="mb-2 block text-xs font-semibold text-slate-700">
+              Color Tag
+            </label>
+            <div className="flex gap-2.5">
               {COLORS.map((c) => (
                 <button
                   key={c.value}
                   type="button"
                   onClick={() => setValue("color", c.value)}
                   title={c.label}
-                  className={`h-6 w-6 rounded-full transition-all ${selectedColor === c.value ? "ring-2 ring-offset-2 ring-slate-400 scale-110" : "opacity-70 hover:opacity-100"}`}
+                  className={`h-7 w-7 rounded-full transition-all ${
+                    selectedColor === c.value
+                      ? "scale-110 ring-2 ring-slate-400 ring-offset-2"
+                      : "opacity-75 hover:opacity-100"
+                  }`}
                   style={{ backgroundColor: c.value }}
                 />
               ))}
@@ -131,16 +149,20 @@ const GoalForm = ({ onClose, goalToEdit }) => {
           </div>
         </form>
 
-        {/* Footer */}
-        <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2.5">
-          <button type="button" onClick={onClose} className="h-7 rounded-md border border-slate-300 bg-white px-4 text-[10px] font-medium text-slate-600 hover:bg-slate-100 transition">
+        <div className="flex justify-end gap-2.5 border-t border-slate-100 bg-slate-50/70 px-5 py-3.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="h-9 rounded-lg border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
+          >
             Cancel
           </button>
           <button
+            type="button"
             onClick={handleSubmit(onSubmit, handleError)}
-            className="flex h-7 items-center gap-1.5 rounded-md bg-teal-700 px-4 text-[10px] font-semibold text-white hover:bg-teal-800 transition cursor-pointer"
+            className="flex h-9 items-center gap-1.5 rounded-lg bg-teal-600 px-4 text-xs font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700"
           >
-            <Check size={12} />
+            <Check size={14} strokeWidth={2.5} />
             {goalToEdit ? "Update Goal" : "Create Goal"}
           </button>
         </div>

@@ -1,26 +1,26 @@
 import React from "react";
-import { Pencil, Link } from "lucide-react";
+import { Plus } from "lucide-react";
 
-const PageHeader = () => {
+const PageHeader = ({ onAddAccount }) => {
   return (
-    <div className="mb-5 flex items-center justify-between">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-xl font-semibold text-slate-800">Accounts</h1>
-
-        <p className="mt-1 text-xs text-slate-500">
-          Manage your linked bank accounts, credit cards, and wallets.
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Accounts
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Manage your linked bank accounts, credit cards, investments, and wallets.
         </p>
       </div>
 
-      <div className="flex gap-2">
-        <button className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm hover:bg-slate-50 flex items-center gap-1">
-          <Pencil size={11} strokeWidth={2} /> Edit
-        </button>
-
-        <button className="rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 flex items-center gap-1">
-          <Link size={11} strokeWidth={2} /> Link Bank
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onAddAccount}
+        className="flex h-9 items-center gap-1.5 self-start rounded-lg bg-teal-600 px-3.5 text-xs font-semibold text-white shadow-sm shadow-teal-600/20 transition hover:bg-teal-700 sm:self-auto"
+      >
+        <Plus size={14} strokeWidth={2.5} />
+        Add Account
+      </button>
     </div>
   );
 };

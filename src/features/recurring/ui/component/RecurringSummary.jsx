@@ -9,54 +9,72 @@ const RecurringSummary = ({ summary, fmt }) => {
   return (
     <div className="space-y-4">
       {/* Monthly total card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-        <div className="mb-2 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-50 text-teal-600">
-            <CalendarDays size={14} />
+      <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="mb-3 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+            <CalendarDays size={15} />
           </div>
           <div>
-            <p className="text-[9px] font-semibold text-slate-600">Upcoming this</p>
-            <p className="text-[9px] font-semibold text-slate-600">Month</p>
+            <p className="text-xs font-semibold text-slate-800">
+              Upcoming in {monthName}
+            </p>
+            <p className="text-[11px] text-slate-400">Projected monthly flow</p>
           </div>
         </div>
 
-        <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
           {fmt(totalMonthly)}
         </h2>
-        <p className="mt-0.5 text-[9px] text-slate-400">
-          {activeCount} active recurring in {monthName}
+        <p className="mt-1 text-xs text-slate-500">
+          {activeCount} active rule{activeCount !== 1 ? "s" : ""}
         </p>
       </div>
 
       {/* Due soon */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-        <div className="flex items-center gap-2">
-          <div className={`flex h-7 w-7 items-center justify-center rounded-md ${dueSoon > 0 ? "bg-amber-50 text-amber-600" : "bg-slate-50 text-slate-400"}`}>
-            <Bell size={13} />
+      <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center gap-2.5">
+          <div
+            className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+              dueSoon > 0
+                ? "bg-amber-50 text-amber-600"
+                : "bg-slate-100 text-slate-400"
+            }`}
+          >
+            <Bell size={15} />
           </div>
           <div>
-            <p className="text-[10px] font-semibold text-slate-700">Due Soon</p>
-            <p className="text-[9px] text-slate-400">Within 7 days</p>
+            <p className="text-xs font-semibold text-slate-800">Due Soon</p>
+            <p className="text-[11px] text-slate-400">Next 7 days</p>
           </div>
         </div>
-        <p className={`mt-2 text-2xl font-bold ${dueSoon > 0 ? "text-amber-600" : "text-slate-300"}`}>
+        <p
+          className={`mt-3 text-2xl font-bold tabular-nums ${
+            dueSoon > 0 ? "text-amber-600" : "text-slate-400"
+          }`}
+        >
           {dueSoon}
         </p>
-        <p className="text-[9px] text-slate-400">
-          {dueSoon === 0 ? "No upcoming payments" : `${dueSoon} payment${dueSoon > 1 ? "s" : ""} coming up`}
+        <p className="mt-1 text-xs text-slate-500">
+          {dueSoon === 0
+            ? "No upcoming payments"
+            : `${dueSoon} payment${dueSoon > 1 ? "s" : ""} coming up`}
         </p>
       </div>
 
-      {/* Expense vs Income split */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-        <div className="flex items-center gap-2 mb-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-rose-50 text-rose-500">
-            <TrendingDown size={13} />
+      {/* Expense split */}
+      <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="mb-2 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-rose-500">
+            <TrendingDown size={15} />
           </div>
-          <p className="text-[10px] font-semibold text-slate-700">Monthly Expenses</p>
+          <p className="text-xs font-semibold text-slate-800">
+            Monthly Expenses
+          </p>
         </div>
-        <p className="text-xl font-bold text-rose-500">{fmt(summary.totalExpense)}</p>
-        <p className="mt-0.5 text-[9px] text-slate-400">from recurring expenses</p>
+        <p className="text-2xl font-bold text-rose-600 tabular-nums">
+          {fmt(summary.totalExpense)}
+        </p>
+        <p className="mt-1 text-xs text-slate-400">From recurring bills</p>
       </div>
     </div>
   );

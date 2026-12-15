@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Layers, Wallet, Activity } from "lucide-react";
 import BudgetHeader from "../components/BudgetHeader";
 import CategoryBudgets from "../components/CategoryBudgets";
 import BudgetAlerts from "../components/BudgetAlerts";
@@ -28,59 +29,72 @@ const BudgetsPage = () => {
     setEditingBudget(null);
   };
 
+  const totalLimit = budgets.reduce((s, b) => s + Number(b.limit), 0);
+  const totalSpent = budgets.reduce((s, b) => s + b.spent, 0);
+  const hasOver = budgets.some((b) => b.isOver);
+
   return (
-    <div className="min-h-screen bg-[#f7f8fc] text-slate-800">
-      <main className="px-4 py-5 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl">
-          <BudgetHeader onNewBudget={openNew} />
+    <div className="space-y-6">
+      <BudgetHeader onNewBudget={openNew} />
 
-          {/* Summary strip */}
-          <div className="mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-                Total Budgets
-              </p>
-              <p className="mt-1 text-xl font-bold text-slate-800">
-                {budgets.length}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-                Total Limit
-              </p>
-              <p className="mt-1 text-xl font-bold text-slate-800">
-                {fmt(budgets.reduce((s, b) => s + Number(b.limit), 0))}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-                Total Spent
-              </p>
-              <p
-                className={`mt-1 text-xl font-bold ${
-                  budgets.some((b) => b.isOver) ? "text-red-500" : "text-teal-600"
-                }`}
-              >
-                {fmt(budgets.reduce((s, b) => s + b.spent, 0))}
-              </p>
+      {/* Summary KPI strip */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Active Budgets</p>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+              <Layers size={15} />
             </div>
           </div>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_240px]">
-            {/* Left */}
-            <CategoryBudgets
-              budgets={budgets}
-              onEdit={openEdit}
-              onDelete={deleteBudget}
-              fmt={fmt}
-              onNew={openNew}
-            />
-
-            {/* Right */}
-            <BudgetAlerts alerts={alerts} fmt={fmt} />
-          </div>
+          <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+            {budgets.length}
+          </p>
         </div>
-      </main>
+
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Total Monthly Limit</p>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
+              <Wallet size={15} />
+            </div>
+          </div>
+          <p className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+            {fmt(totalLimit)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-slate-500">Total Spent</p>
+            <div
+              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                hasOver ? "bg-rose-50 text-rose-500" : "bg-emerald-50 text-emerald-600"
+              }`}
+            >
+              <Activity size={15} />
+            </div>
+          </div>
+          <p
+            className={`mt-2 text-2xl font-bold tabular-nums ${
+              hasOver ? "text-rose-600" : "text-teal-600"
+            }`}
+          >
+            {fmt(totalSpent)}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <CategoryBudgets
+          budgets={budgets}
+          onEdit={openEdit}
+          onDelete={deleteBudget}
+          fmt={fmt}
+          onNew={openNew}
+        />
+
+        <BudgetAlerts alerts={alerts} fmt={fmt} />
+      </div>
 
       {isModalOpen && (
         <BudgetForm budgetToEdit={editingBudget} onClose={closeModal} />

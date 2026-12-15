@@ -19,24 +19,31 @@ const AccountsPage = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState(null);
-  return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <PageHeader />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+  const openNewAccount = () => {
+    setSelectedAccount(null);
+    setIsModalOpen(true);
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader onAddAccount={openNewAccount} />
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <NetWorthCard />
         <DistributionCard />
       </div>
 
       <div>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">
-            Linked Accounts
-          </h2>
-
-          <button className="text-[10px] font-medium text-teal-700 hover:underline">
-            Manage accounts
-          </button>
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">
+              Linked Accounts
+            </h2>
+            <p className="text-xs text-slate-500">
+              {accounts.length} active account{accounts.length !== 1 ? "s" : ""} connected to your workspace
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -51,21 +58,18 @@ const AccountsPage = () => {
               }}
             />
           ))}
-          <div
-            onClick={() => {
-              setSelectedAccount(null);
-              setIsModalOpen(true);
-            }}
-          >
+          <div onClick={openNewAccount} className="h-full">
             <AddAccountCard />
           </div>
         </div>
       </div>
+
       {isModalOpen && (
-        <AccountForm accountToEdit={selectedAccount}
+        <AccountForm
+          accountToEdit={selectedAccount}
           onClose={() => {
             setIsModalOpen(false);
-            setSelectedAccount(null)
+            setSelectedAccount(null);
           }}
         />
       )}

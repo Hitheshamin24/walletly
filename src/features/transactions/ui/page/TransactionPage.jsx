@@ -42,16 +42,17 @@ const TransactionPage = () => {
   }, [transactions, account, date, category, type, search]);
 
   return (
-    <div className="min-h-screen bg-[#f6f8fc] px-4 py-5 text-slate-800 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <TransactionHeader setShowTransactionModal={setShowTransactionModal} />
-        <TransactionFilters />
-        <TransactionTable
-          transactions={filteredTransactions}
-          setEditingTransaction={setEditingTransaction}
-          setShowTransactionModal={setShowTransactionModal}
-        />
-      </div>
+    <div className="space-y-5">
+      <TransactionHeader
+        setShowTransactionModal={setShowTransactionModal}
+        transactions={filteredTransactions}
+      />
+      <TransactionFilters totalCount={filteredTransactions.length} />
+      <TransactionTable
+        transactions={filteredTransactions}
+        setEditingTransaction={setEditingTransaction}
+        setShowTransactionModal={setShowTransactionModal}
+      />
     </div>
   );
 };

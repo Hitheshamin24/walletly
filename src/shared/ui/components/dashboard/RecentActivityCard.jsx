@@ -1,19 +1,24 @@
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ClipboardList } from "lucide-react";
 import { useNavigate } from "react-router";
 import { useDashboard } from "../../../hooks/useDashboard";
-import { getCategoryStyle, getAmountStyle } from "../../../../features/transactions/constants/categoryConstants";
+import {
+  getCategoryStyle,
+  getAmountStyle,
+} from "../../../../features/transactions/constants/categoryConstants";
 
 const formatDate = (dateStr) => {
   if (!dateStr) return "";
   if (dateStr.includes("/")) {
     const [d, m, y] = dateStr.split("/");
     return new Date(`${y}-${m}-${d}`).toLocaleDateString("en-US", {
-      month: "short", day: "numeric",
+      month: "short",
+      day: "numeric",
     });
   }
   const [y, m, d] = dateStr.split("-");
   return new Date(`${y}-${m}-${d}`).toLocaleDateString("en-US", {
-    month: "short", day: "numeric",
+    month: "short",
+    day: "numeric",
   });
 };
 
@@ -22,59 +27,70 @@ const RecentActivityCard = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <div className="rounded-xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-slate-800">
+          <h3 className="text-base font-semibold text-slate-900">
             Recent Activity
           </h3>
-          <p className="text-[10px] text-slate-400">Your latest transactions</p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Latest ledger entries across your accounts
+          </p>
         </div>
 
         <button
           onClick={() => navigate("/main/transactions")}
-          className="flex items-center gap-1 text-[10px] font-semibold text-teal-700 hover:underline cursor-pointer"
+          className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal-600 transition hover:bg-teal-50"
         >
-          View All
-          <ChevronRight size={12} />
+          View all
+          <ChevronRight size={14} />
         </button>
       </div>
 
       {recentActivity.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 py-8 text-slate-300">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-            <rect x="9" y="3" width="6" height="4" rx="1" />
-          </svg>
-          <p className="text-[11px] text-slate-400">No transactions yet</p>
-          <p className="text-[10px] text-slate-300">Your recent transactions will appear here</p>
+        <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-slate-200 bg-slate-50/50 py-10 text-slate-400">
+          <ClipboardList size={26} className="text-slate-300" />
+          <p className="text-sm font-medium text-slate-600">
+            No transactions yet
+          </p>
+          <p className="text-xs text-slate-400">
+            Your recent activity will appear here once recorded
+          </p>
         </div>
       ) : (
         <div className="divide-y divide-slate-100">
           {recentActivity.map((t) => {
             const dotStyle = getCategoryStyle(t.transactionCategory);
             const amtStyle = getAmountStyle(t.transactionType);
-            const sign = t.transactionType === "income" ? "+" : t.transactionType === "expense" ? "-" : "";
+            const sign =
+              t.transactionType === "income"
+                ? "+"
+                : t.transactionType === "expense"
+                  ? "-"
+                  : "";
             return (
-              <div key={t.id} className="flex items-center gap-3 py-3">
-                {/* Category dot */}
+              <div
+                key={t.id}
+                className="-mx-2 flex items-center gap-3.5 rounded-lg px-2 py-3 transition hover:bg-slate-50/80"
+              >
                 <div
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${dotStyle.badge}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${dotStyle.badge}`}
                 >
-                  <span className={`h-2 w-2 rounded-full ${dotStyle.dot}`} />
+                  <span className={`h-2.5 w-2.5 rounded-full ${dotStyle.dot}`} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[11px] font-semibold text-slate-700">
+                  <p className="truncate text-sm font-semibold text-slate-800">
                     {t.transactionNote || t.transactionCategory || "Transaction"}
                   </p>
-                  <p className="text-[9px] text-slate-400">
+                  <p className="mt-0.5 text-xs capitalize text-slate-400">
                     {t.transactionCategory} · {formatDate(t.transactionDate)}
                   </p>
                 </div>
 
-                <span className={`text-[11px] ${amtStyle}`}>
-                  {sign}{fmt(t.amount)}
+                <span className={`text-sm tabular-nums ${amtStyle}`}>
+                  {sign}
+                  {fmt(t.amount)}
                 </span>
               </div>
             );
